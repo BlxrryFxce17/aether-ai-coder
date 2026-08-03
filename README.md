@@ -6,7 +6,7 @@
 
 ## 📌 Deliverable Links & Checkpoints
 * **GitHub Repository**: https://github.com/BlxrryFxce17/aether-ai-coder
-* **Screen Recording (2–3 mins Demo)**: `[YOUR_GOOGLE_DRIVE_LINK_HERE]` *(e.g. https://drive.google.com/file/d/your-video-id/view)*
+* **Screen Recording (2–3 mins Demo)**: https://drive.google.com/file/d/1PUh8DRdL67XUpLG4J-wyEz6weIjEMZHO/view?usp=sharing
 
 ---
 
