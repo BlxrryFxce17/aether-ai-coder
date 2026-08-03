@@ -5,7 +5,7 @@
 ---
 
 ## 📌 Deliverable Links & Checkpoints
-* **GitHub Repository**: `[YOUR_GITHUB_REPO_URL_HERE]` *(e.g. https://github.com/your-username/aether-ai-agent)*
+* **GitHub Repository**: https://github.com/BlxrryFxce17/aether-ai-coder
 * **Screen Recording (2–3 mins Demo)**: `[YOUR_GOOGLE_DRIVE_LINK_HERE]` *(e.g. https://drive.google.com/file/d/your-video-id/view)*
 
 ---
