@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Agent - AI Coding Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Puter.js (Free Keyless AI Gateway for Grok) -->
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: rgba(22, 26, 37, 0.65);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f5f6f9;
+            --text-secondary: #94a3b8;
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #14b8a6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --font-main: 'Outfit', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(236, 72, 153, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 40px;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 12, 16, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            -webkit-text-fill-color: initial;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .main-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            padding: 24px 40px;
+            max-width: 1800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            background: rgba(11, 12, 16, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Tracker Panel */
+        .tracker {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .tracker-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tracker-step.active {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .tracker-step.done {
+            background: rgba(16, 185, 129, 0.05);
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .tracker-step.active .step-icon {
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .tracker-step.done .step-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .step-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Main Output Panel */
+        .workspace-viewer {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 24px;
+            height: calc(100vh - 120px);
+        }
+
+        .workspace-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            height: 100%;
+            min-height: 0; /* allows box to shrink/scroll */
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Terminal Console */
+        .console-box {
+            background: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: var(--font-code);
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-y: auto;
+            flex: 1;
+            color: #10b981; /* green terminal text */
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .console-line {
+            margin-bottom: 4px;
+            white-space: pre-wrap;
+        }
+
+        .console-line.system { color: #3b82f6; }
+        .console-line.warning { color: #f59e0b; }
+        .console-line.error { color: #ef4444; }
+        .console-line.success { color: #10b981; }
+
+        /* Markdown display card */
+        .markdown-card {
+            background: rgba(11, 12, 16, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            line-height: 1.6;
+        }
+
+        .markdown-card h1, .markdown-card h2, .markdown-card h3 {
+            margin-bottom: 16px;
+            margin-top: 24px;
+            color: var(--text-primary);
+        }
+
+        .markdown-card h1 { border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+
+        .markdown-card p {
+            margin-bottom: 14px;
+            color: var(--text-secondary);
+        }
+
+        .markdown-card code {
+            font-family: var(--font-code);
+            background: rgba(255,255,255,0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--secondary);
+        }
+
+        .markdown-card pre {
+            background: rgba(0,0,0,0.4);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .markdown-card pre code {
+            background: transparent;
+            padding: 0;
+            color: var(--text-primary);
+        }
+
+        /* Diff Viewer */
+        .diff-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .diff-file-card {
+            background: rgba(11, 12, 16, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .diff-header {
+            background: rgba(255,255,255,0.02);
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .diff-body {
+            font-family: var(--font-code);
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-x: auto;
+            padding: 12px;
+            background: #050508;
+        }
+
+        .diff-line {
+            white-space: pre;
+            display: flex;
+        }
+
+        .diff-line.added {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .diff-line.deleted {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">&#9650;</div>
+            Aether Agent
+        </div>
+        <div style="font-size: 13px; color: var(--text-secondary); display: flex; gap: 16px; align-items: center;">
+            <span id="connection-status" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--success);"></span>
+                Server Online
+            </span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Configuration Side Panel -->
+        <div class="panel">
+            <div class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                Agent Setup
+            </div>
+
+            <div class="form-group">
+                <label>Workspace Directory</label>
+                <input type="text" id="workspacePath" value="../node-easy-notes-app">
+            </div>
+
+            <div class="form-group">
+                <label>LLM Provider</label>
+                <select id="provider" onchange="onProviderChange()">
+                    <option value="gemini" selected>Google Gemini</option>
+                    <option value="puter-grok">Puter Grok (Free - Keyless)</option>
+                    <option value="grok">xAI Grok (Official API Key)</option>
+                    <option value="openai">OpenAI</option>
+                    <option value="anthropic">Anthropic</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>API Key</label>
+                <input type="password" id="apiKey" placeholder="Leave empty to use env variables">
+            </div>
+
+            <div class="form-group">
+                <label>Model Name (Optional)</label>
+                <input type="text" id="modelName" placeholder="Default model for provider">
+            </div>
+
+            <div class="form-group">
+                <label>User Instructions / Requirements</label>
+                <textarea id="userPrompt">Improve the application so users can better organise and search their notes.</textarea>
+            </div>
+
+            <button class="btn" id="run-btn" onclick="startAgent()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Launch Agent
+            </button>
+
+            <!-- Execution Status Timeline -->
+            <div class="panel-title" style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Process Tracker
+            </div>
+
+            <div class="tracker">
+                <div class="tracker-step" id="step-explore">
+                    <div class="step-icon">1</div>
+                    <div class="step-info">
+                        <span class="step-title">Workspace Exploration</span>
+                        <span class="step-desc" id="step-explore-desc">Inactive</span>
+                    </div>
+                </div>
+                <div class="tracker-step" id="step-plan">
+                    <div class="step-icon">2</div>
+                    <div class="step-info">
+                        <span class="step-title">Execution Planning</span>
+                        <span class="step-desc" id="step-plan-desc">Inactive</span>
+                    </div>
+                </div>
+                <div class="tracker-step" id="step-execute">
+                    <div class="step-icon">3</div>
+                    <div class="step-info">
+                        <span class="step-title">Applying Edits</span>
+                        <span class="step-desc" id="step-execute-desc">Inactive</span>
+                    </div>
+                </div>
+                <div class="tracker-step" id="step-summary">
+                    <div class="step-icon">4</div>
+                    <div class="step-info">
+                        <span class="step-title">Validation & Summary</span>
+                        <span class="step-desc" id="step-summary-desc">Inactive</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Tabs Panel -->
+        <div class="panel workspace-viewer">
+            <div class="workspace-tabs">
+                <button class="tab-btn active" onclick="switchTab('terminal')">Terminal Log</button>
+                <button class="tab-btn" onclick="switchTab('plan-tab')">Execution Plan</button>
+                <button class="tab-btn" onclick="switchTab('diffs-tab')">Code Changes</button>
+                <button class="tab-btn" onclick="switchTab('summary-tab')">Final Summary</button>
+            </div>
+
+            <!-- Terminal Tab -->
+            <div class="tab-content active" id="terminal">
+                <div class="console-box" id="console">
+                    <div class="console-line system">[AETHER AGENT] System initialized. Ready to execute task...</div>
+                </div>
+            </div>
+
+            <!-- Plan Tab -->
+            <div class="tab-content" id="plan-tab">
+                <div class="markdown-card" id="plan-content">
+                    <p style="color: var(--text-secondary)">No plan generated yet. Launch the agent to begin.</p>
+                </div>
+            </div>
+
+            <!-- Diffs Tab -->
+            <div class="tab-content" id="diffs-tab">
+                <div class="diff-container" id="diffs-content">
+                    <p style="color: var(--text-secondary)">No code changes applied yet.</p>
+                </div>
+            </div>
+
+            <!-- Summary Tab -->
+            <div class="tab-content" id="summary-tab">
+                <div class="markdown-card" id="summary-content">
+                    <p style="color: var(--text-secondary)">No summary available yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            appendConsole(`JS ERROR: ${message} at ${source}:${lineno}:${colno}`, 'error');
+            return false;
+        };
+
+        let socket = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Find clicked button
+            const eventBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.toLowerCase().includes(tabId.split('-')[0]));
+            if (eventBtn) eventBtn.classList.add('active');
+            else {
+                // Default fallback
+                const index = ['terminal', 'plan-tab', 'diffs-tab', 'summary-tab'].indexOf(tabId);
+                document.querySelectorAll('.tab-btn')[index].classList.add('active');
+            }
+
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function appendConsole(text, type = '') {
+            const consoleBox = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = text;
+            consoleBox.appendChild(line);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function updateStepStatus(stepId, status, descText) {
+            const stepEl = document.getElementById(stepId);
+            const descEl = document.getElementById(stepId + '-desc');
+            
+            descEl.textContent = descText;
+            
+            if (status === 'running') {
+                stepEl.className = 'tracker-step active';
+                stepEl.querySelector('.step-icon').innerHTML = '<div class="spinner"></div>';
+            } else if (status === 'done') {
+                stepEl.className = 'tracker-step done';
+                stepEl.querySelector('.step-icon').innerHTML = '✓';
+            } else {
+                stepEl.className = 'tracker-step';
+                stepEl.querySelector('.step-icon').textContent = stepId.includes('explore') ? '1' : stepId.includes('plan') ? '2' : stepId.includes('execute') ? '3' : '4';
+            }
+        }
+
+        function generateDiffHTML(file, orig, mod) {
+            const origLines = orig.split('\n');
+            const modLines = mod.split('\n');
+            
+            // Simple line-by-line diff for visualization
+            let html = '';
+            let i = 0, j = 0;
+            
+            while (i < origLines.length || j < modLines.length) {
+                if (i < origLines.length && j < modLines.length) {
+                    if (origLines[i] === modLines[j]) {
+                        html += `<div class="diff-line">  ${escapeHTML(origLines[i])}</div>`;
+                        i++; j++;
+                    } else {
+                        // Look ahead to check if added or deleted
+                        let lookAheadMatch = false;
+                        for (let k = 1; k < 5; k++) {
+                            if (i + k < origLines.length && origLines[i+k] === modLines[j]) {
+                                // Lines deleted
+                                for (let d = 0; d < k; d++) {
+                                    html += `<div class="diff-line deleted">- ${escapeHTML(origLines[i+d])}</div>`;
+                                }
+                                i += k;
+                                lookAheadMatch = true;
+                                break;
+                            }
+                            if (j + k < modLines.length && origLines[i] === modLines[j+k]) {
+                                // Lines added
+                                for (let a = 0; a < k; a++) {
+                                    html += `<div class="diff-line added">+ ${escapeHTML(modLines[j+a])}</div>`;
+                                }
+                                j += k;
+                                lookAheadMatch = true;
+                                break;
+                            }
+                        }
+                        if (!lookAheadMatch) {
+                            html += `<div class="diff-line deleted">- ${escapeHTML(origLines[i])}</div>`;
+                            html += `<div class="diff-line added">+ ${escapeHTML(modLines[j])}</div>`;
+                            i++; j++;
+                        }
+                    }
+                } else if (i < origLines.length) {
+                    html += `<div class="diff-line deleted">- ${escapeHTML(origLines[i])}</div>`;
+                    i++;
+                } else if (j < modLines.length) {
+                    html += `<div class="diff-line added">+ ${escapeHTML(modLines[j])}</div>`;
+                    j++;
+                }
+            }
+            return html;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderDiff(origStr, modStr) {
+            const origLines = origStr.split('\n');
+            const modLines = modStr.split('\n');
+            
+            let html = '<div style="font-family: var(--font-code); font-size: 13px; line-height: 1.6; background: #050508; padding: 12px; overflow-x: auto; max-height: 500px; overflow-y: auto;">';
+            let i = 0, j = 0;
+            
+            while (i < origLines.length || j < modLines.length) {
+                if (i < origLines.length && j < modLines.length && origLines[i] === modLines[j]) {
+                    html += `<div style="color: #6b7280; padding: 1px 8px; white-space: pre;"><span style="user-select: none; width: 40px; display: inline-block; color: #374151;">${i+1}</span>  ${escapeHTML(origLines[i])}</div>`;
+                    i++; j++;
+                } else if (j < modLines.length && (i >= origLines.length || !origLines.slice(i, i+5).includes(modLines[j]))) {
+                    html += `<div style="background: rgba(16, 185, 129, 0.12); color: #10b981; padding: 1px 8px; border-left: 3px solid #10b981; white-space: pre;"><span style="user-select: none; width: 40px; display: inline-block; color: #047857;">+</span>+ ${escapeHTML(modLines[j])}</div>`;
+                    j++;
+                } else if (i < origLines.length) {
+                    html += `<div style="background: rgba(239, 68, 68, 0.12); color: #ef4444; padding: 1px 8px; border-left: 3px solid #ef4444; white-space: pre;"><span style="user-select: none; width: 40px; display: inline-block; color: #b91c1c;">-</span>- ${escapeHTML(origLines[i])}</div>`;
+                    i++;
+                }
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function toggleDiff(bodyId, headerEl) {
+            const targetBody = document.getElementById(bodyId);
+            const isCurrentlyOpen = targetBody && targetBody.style.display === 'block';
+
+            // Collapse all diff bodies and reset chevrons
+            document.querySelectorAll('.diff-body-container').forEach(b => {
+                b.style.display = 'none';
+            });
+            document.querySelectorAll('.diff-chevron').forEach(c => {
+                c.style.transform = 'rotate(0deg)';
+            });
+
+            // Toggle target if it was not open
+            if (!isCurrentlyOpen && targetBody) {
+                targetBody.style.display = 'block';
+                const chevron = headerEl.querySelector('.diff-chevron');
+                if (chevron) chevron.style.transform = 'rotate(90deg)';
+            }
+        }
+
+        async function startAgent() {
+            const runBtn = document.getElementById('run-btn');
+            runBtn.disabled = true;
+            runBtn.innerHTML = '<div class="spinner"></div> Orchestrating...';
+
+            // Clear previous outputs
+            document.getElementById('console').innerHTML = '<div class="console-line system">[AETHER AGENT] Run initialized. Connecting WebSocket...</div>';
+            document.getElementById('plan-content').innerHTML = '<p>Generating plan...</p>';
+            document.getElementById('diffs-content').innerHTML = '<p style="color: var(--text-secondary); padding: 12px;">Modifications will appear here in real-time as files are edited...</p>';
+            document.getElementById('summary-content').innerHTML = '<p>Generating summary...</p>';
+
+            // Reset status tracker
+            updateStepStatus('step-explore', 'running', 'Searching files...');
+            updateStepStatus('step-plan', 'inactive', 'Inactive');
+            updateStepStatus('step-execute', 'inactive', 'Inactive');
+            updateStepStatus('step-summary', 'inactive', 'Inactive');
+
+            let provider = document.getElementById('provider').value;
+            let apiKey = document.getElementById('apiKey').value;
+            if (provider === 'puter-grok' && !apiKey) {
+                appendConsole("Initializing Puter free session...", "system");
+                if (window.puter) {
+                    try {
+                        await window.puter.ai.chat("ping", { model: 'x-ai/grok-4-1-fast' });
+                        if (window.puter.authToken) {
+                            apiKey = window.puter.authToken;
+                        }
+                    } catch(e) {
+                        if (window.puter && window.puter.authToken) {
+                            apiKey = window.puter.authToken;
+                        }
+                    }
+                }
+            }
+
+            const payload = {
+                workspacePath: document.getElementById('workspacePath').value,
+                userPrompt: document.getElementById('userPrompt').value,
+                provider: provider,
+                apiKey: apiKey,
+                modelName: document.getElementById('modelName').value || null
+            };
+
+            // Close existing socket if any
+            if (socket) {
+                try { socket.close(); } catch(e) {}
+            }
+
+            // Determine WebSocket URL protocol
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/api/ws`;
+
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = function() {
+                appendConsole("WebSocket connected. Starting agent task...", "system");
+                // Send configuration payload
+                socket.send(JSON.stringify(payload));
+            };
+
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.phase === 'ping') return;
+
+                // Handle logging events
+                if (data.phase === 'explore') {
+                    if (data.status === 'running') {
+                        appendConsole(data.detail, 'system');
+                    } else if (data.status === 'done') {
+                        appendConsole(data.detail, 'success');
+                        updateStepStatus('step-explore', 'done', 'Completed');
+                        updateStepStatus('step-plan', 'running', 'Planning modifications...');
+                    }
+                } else if (data.phase === 'plan') {
+                    if (data.status === 'done') {
+                        document.getElementById('plan-content').innerHTML = marked.parse(data.detail);
+                        appendConsole("Execution plan generated successfully.", "success");
+                        updateStepStatus('step-plan', 'done', 'Completed');
+                        updateStepStatus('step-execute', 'running', 'Modifying files...');
+                        switchTab('plan-tab'); // Show plan to user
+                    }
+                } else if (data.phase === 'execute') {
+                    if (data.status === 'running') {
+                        appendConsole(data.detail, 'system');
+                    } else if (data.status === 'warning') {
+                        appendConsole(data.detail, 'warning');
+                    } else if (data.status === 'diff') {
+                        // Render unified diff card using diff2html
+                        const diffData = JSON.parse(data.detail);
+                        const fileCard = document.createElement('div');
+                        fileCard.className = 'diff-file-card';
+                        
+                        // Header with file details and toggle button
+                        const headerId = 'diff-header-' + Math.random().toString(36).substr(2, 9);
+                        const bodyId = 'diff-body-' + Math.random().toString(36).substr(2, 9);
+                        
+                        fileCard.innerHTML = `
+                            <div class="diff-header" onclick="toggleDiff('${bodyId}', this)" style="cursor: pointer; user-select: none; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); padding: 12px 16px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="diff-chevron" style="display: inline-block; transition: transform 0.2s; transform: rotate(0deg);">▼</span>
+                                    <span style="font-family: var(--font-code); color: var(--accent); font-weight: 600;">${diffData.file}</span>
+                                </div>
+                                <span style="font-size: 11px; background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 2px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Modified</span>
+                            </div>
+                            <div id="${bodyId}" class="diff-body-container" style="display: none;"></div>
+                        `;
+                        
+                        // Render clean line-by-line diff
+                        fileCard.querySelector('.diff-body-container').innerHTML = renderDiff(diffData.original, diffData.modified);
+                        
+                        const container = document.getElementById('diffs-content');
+                        if (container.querySelector('p')) container.innerHTML = '';
+                        container.appendChild(fileCard);
+                        appendConsole(`Applied modifications to ${diffData.file}`, "success");
+                        switchTab('diffs-tab'); // Jump to show user the changes
+                    }
+                } else if (data.phase === 'summary') {
+                    if (data.status === 'done') {
+                        document.getElementById('summary-content').innerHTML = marked.parse(data.detail);
+                        appendConsole("Summary completed.", "success");
+                        updateStepStatus('step-execute', 'done', 'Completed');
+                        updateStepStatus('step-summary', 'done', 'Completed');
+                        // Keep current tab (Code Changes) active for user inspection
+                    }
+                } else if (data.phase === 'error') {
+                    appendConsole(`ERROR: ${data.detail}`, 'error');
+                    runBtn.disabled = false;
+                    runBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Launch Agent';
+                    updateStepStatus('step-explore', 'inactive', 'Error');
+                    updateStepStatus('step-plan', 'inactive', 'Error');
+                    updateStepStatus('step-execute', 'inactive', 'Error');
+                    updateStepStatus('step-summary', 'inactive', 'Error');
+                    socket.close();
+                } else if (data.phase === 'complete') {
+                    appendConsole("Workspace update complete!", "success");
+                    runBtn.disabled = false;
+                    runBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Launch Agent';
+                    socket.close();
+                }
+            };
+
+            socket.onerror = function(err) {
+                appendConsole("WebSocket error encountered.", "error");
+                runBtn.disabled = false;
+                runBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Launch Agent';
+            };
+
+            socket.onclose = function() {
+                appendConsole("WebSocket connection closed.", "system");
+                runBtn.disabled = false;
+                runBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Launch Agent';
+            };
+        }
+        
+        function onProviderChange() {
+            const provider = document.getElementById('provider').value;
+            const modelNameInput = document.getElementById('modelName');
+            if (provider === 'gemini') {
+                modelNameInput.placeholder = 'gemini-2.5-flash';
+            } else if (provider === 'openai') {
+                modelNameInput.placeholder = 'gpt-4o';
+            } else if (provider === 'anthropic') {
+                modelNameInput.placeholder = 'claude-3-5-sonnet-20241022';
+            }
+        }
+    </script>
+</body>
+</html>
